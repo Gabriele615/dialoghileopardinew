@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tre dialoghi di Leopardi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Idea: una colonna di lettura stretta, come una pagina di antologia; le battute stanno in righe con il nome a sinistra.
+   Le parole annotate hanno un puntinato leggero e, al passaggio, si accendono come sotto la luce della luna. */
+:root {
+  --bg: #f2f4f8;
+  --card: #ffffff;
+  --ink: #1b2333;
+  --muted: #5a6579;
+  --line: #d5dae4;
+  --accent: #2a4a96;
+  --accent2: #1f7a6d;
+  --glow-bg: #ffe9a3;
+  --glow-shadow: 0 0 0 3px #ffe9a3, 0 0 16px 3px rgba(255, 196, 40, .5);
+  --tip-bg: #1b2333;
+  --tip-ink: #f2f4f8;
+  --tip-head: #ffd96b;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1524;
+    --card: #161e33;
+    --ink: #e8ebf3;
+    --muted: #9ba6bc;
+    --line: #28324d;
+    --accent: #93b2ff;
+    --accent2: #6fd3c0;
+    --glow-bg: rgba(255, 210, 90, .3);
+    --glow-shadow: 0 0 0 3px rgba(255, 210, 90, .3), 0 0 18px 4px rgba(255, 210, 90, .35);
+    --tip-bg: #26314f;
+    --tip-ink: #eef1f8;
+    --tip-head: #ffd96b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1524;
+  --card: #161e33;
+  --ink: #e8ebf3;
+  --muted: #9ba6bc;
+  --line: #28324d;
+  --accent: #93b2ff;
+    --accent2: #6fd3c0;
+  --glow-bg: rgba(255, 210, 90, .3);
+  --glow-shadow: 0 0 0 3px rgba(255, 210, 90, .3), 0 0 18px 4px rgba(255, 210, 90, .35);
+  --tip-bg: #26314f;
+  --tip-ink: #eef1f8;
+  --tip-head: #ffd96b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+header h1 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  line-height: 1.15;
+  margin: 0 0 .35rem;
+  text-wrap: balance;
+}
+header p { margin: 0; color: var(--muted); }
+.hint { margin-top: .9rem !important; font-size: .95rem; }
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  margin: 1.6rem 0 1.4rem;
+}
+.tab {
+  font: inherit;
+  text-align: left;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: .65rem .8rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+  min-width: 0;
+}
+.tab .t { font-family: var(--display); font-weight: 500; font-size: 1rem; line-height: 1.25; }
+.tab .s { font-size: .8rem; color: var(--muted); }
+.tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tab:hover { border-color: var(--accent); }
+.tab:focus-visible, .nota:focus-visible, .switch input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 560px) { .tabs { grid-template-columns: 1fr; } }
+
+.dlg-head h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 3.8vw, 1.8rem);
+  line-height: 1.2;
+  margin: 0 0 .4rem;
+  text-wrap: balance;
+}
+.dlg-head p { margin: 0 0 .5rem; color: var(--muted); font-size: .98rem; }
+
+.tools { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; margin: 1rem 0 .4rem; font-size: .92rem; color: var(--muted); }
+.switch { display: inline-flex; align-items: center; gap: .55rem; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch span.box {
+  width: 2.2rem; height: 1.25rem; border-radius: 1rem; background: var(--line); position: relative; transition: background .15s;
+}
+.switch span.box::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.25rem - 4px); height: calc(1.25rem - 4px);
+  border-radius: 50%; background: var(--card); transition: transform .15s;
+}
+.switch input:checked + span.box { background: var(--accent); }
+.switch input:checked + span.box::after { transform: translateX(.95rem); }
+
+.testo { margin-top: .6rem; }
+.battuta {
+  display: grid;
+  grid-template-columns: 7.2rem minmax(0, 1fr);
+  gap: .2rem 1.2rem;
+  padding: .95rem 0;
+  border-top: 1px solid var(--line);
+}
+.chi {
+  font-size: .76rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: .45rem;
+}
+.battuta[data-lato="1"] .chi { color: var(--accent); }
+.battuta[data-lato="2"] .chi { color: var(--accent2); }
+.did { color: var(--muted); font-style: italic; font-size: .95em; }
+.strofa { display: block; margin-bottom: .85rem; }
+.strofa:last-child { margin-bottom: 0; }
+.sub { font-family: var(--display); font-weight: 500; font-size: 1.05rem; margin: 1.6rem 0 .3rem; color: var(--muted); }
+.parole { font-size: 1.14rem; line-height: 1.65; }
+@media (max-width: 560px) { .battuta { grid-template-columns: 1fr; } .chi { padding-top: 0; } }
+
+.nota {
+  border-bottom: 1.5px dotted var(--accent);
+  border-radius: 3px;
+  cursor: help;
+  transition: background-color .15s, box-shadow .15s;
+}
+.nota:hover, .nota.on, .nota:focus-visible { background: var(--glow-bg); box-shadow: var(--glow-shadow); }
+.nomarks .nota:not(:hover):not(.on):not(:focus-visible) { border-bottom-color: transparent; }
+
+.vuoto {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 1.4rem 1.2rem;
+  color: var(--muted);
+  background: var(--card);
+}
+
+#tip {
+  position: fixed;
+  z-index: 20;
+  left: 0; top: 0;
+  max-width: min(22rem, calc(100vw - 16px));
+  background: var(--tip-bg);
+  color: var(--tip-ink);
+  padding: .7rem .9rem .75rem;
+  border-radius: 10px;
+  font-size: .95rem;
+  line-height: 1.45;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .28);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .12s;
+  pointer-events: none;
+}
+#tip.show { visibility: visible; opacity: 1; }
+#tip .k { display: block; font-weight: 600; color: var(--tip-head); margin-bottom: .15rem; }
+
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nota, #tip, .switch span.box, .switch span.box::after { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Tre dialoghi di Leopardi</h1>
+    <p>Dalle Operette morali</p>
+    <p class="hint">Passa il mouse sulle parole sottolineate, o toccale dal telefono: si illuminano e compare la nota.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Dialoghi"></div>
+
+  <main>
+    <section id="vista" role="tabpanel" aria-live="polite"></section>
+  </main>
+
+  <footer>Giacomo Leopardi, Operette morali.</footer>
+</div>
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+/* Segna una nota così: [[parola o frase|testo della nota]]. Niente "|" o "]]" dentro la nota. */
+var DIALOGHI = [
+  {
+    id: "venditore",
+    breve: "Il venditore d’almanacchi",
+    titolo: "Dialogo di un venditore d’almanacchi e di un passeggere",
+    info: "Scritto nel 1832. Un venditore ambulante offre almanacchi per l’anno nuovo a un passante, che comincia a fargli domande.",
+    righe: [
+      ["Venditore", "[[Almanacchi|Calendari che riportano le festività. Si vendevano per strada all’inizio dell’anno.]], almanacchi nuovi; [[lunari|Calendari che riportano le fasi della luna. Il venditore li nomina insieme agli almanacchi per attirare i clienti.]] nuovi. [[Bisognano|Servono, occorrono: «vi servono almanacchi?».]], signore, almanacchi?"],
+      ["Passeggere", "Almanacchi per l’anno nuovo?"],
+      ["Venditore", "Sì signore."],
+      ["Passeggere", "Credete che sarà felice quest’anno nuovo?"],
+      ["Venditore", "Oh [[illustrissimo|Titolo di grande rispetto, che si dava a persone di rango. Il venditore lo ripete di continuo per lusingare il cliente.]] sì, certo."],
+      ["Passeggere", "Come quest’anno passato?"],
+      ["Venditore", "[[Più più assai|Il raddoppiamento («più più») rafforza: molto, ma molto di più. È un modo di parlare popolare.]]."],
+      ["Passeggere", "Come [[quello di là|L’anno ancora precedente a quello appena passato: «di là» indica una cosa più lontana nel tempo.]]?"],
+      ["Venditore", "Più più, illustrissimo."],
+      ["Passeggere", "Ma come qual altro? [[Non vi piacerebb’egli|Forma antiquata: «egli» è un soggetto formale che non indica nessuna persona. Significa «non vi piacerebbe che…?».]] che l’anno nuovo fosse come qualcuno di questi anni ultimi?"],
+      ["Venditore", "Signor no, non mi piacerebbe."],
+      ["Passeggere", "Quanti anni nuovi sono passati da che voi vendete almanacchi?"],
+      ["Venditore", "[[Saranno vent’anni|Futuro di approssimazione: sono circa vent’anni, più o meno.]], illustrissimo."],
+      ["Passeggere", "A quale di [[cotesti|Antico dimostrativo toscano (oggi «codesti»): indica ciò che riguarda chi ascolta, qui «questi vent’anni di cui parlate».]] vent’anni vorreste che somigliasse l’anno [[venturo|Che deve venire: l’anno prossimo.]]?"],
+      ["Venditore", "Io? non saprei."],
+      ["Passeggere", "Non vi ricordate di nessun anno in particolare, che vi paresse felice?"],
+      ["Venditore", "No in verità, illustrissimo."],
+      ["Passeggere", "E pure [[la vita è una cosa bella|Il passeggere la dice come un’ovvietà. La riprenderà verso la fine, per spiegare in che senso la vita è bella.]]. Non è vero?"],
+      ["Venditore", "[[Cotesto si sa|«Si sa, è ovvio». «Cotesto» richiama ciò che ha appena detto il passeggere.]]."],
+      ["Passeggere", "Non tornereste voi a vivere cotesti vent’anni, e anche tutto il tempo passato, cominciando da che nasceste?"],
+      ["Venditore", "Eh, caro signore, [[piacesse a Dio che si potesse|Formula di desiderio: «magari si potesse!». Il venditore risponderebbe volentieri di sì, se fosse possibile.]]."],
+      ["Passeggere", "Ma se [[aveste a rifare|«Avere a» + infinito vuol dire «dovere»: se doveste rifare. Costruzione tipica dell’italiano antico.]] la vita che avete fatta [[né più né meno|Esattamente uguale, senza cambiare niente.]], con tutti i piaceri e i dispiaceri che avete passati?"],
+      ["Venditore", "Cotesto non vorrei."],
+      ["Passeggere", "Oh che altra vita vorreste rifare? la vita ch’ho fatta io, o quella del [[principe|Il passeggere cita chi sta in alto nella scala sociale. Anche il principe, dice, risponderebbe come il venditore.]], o di chi altro? O non credete che io, e che il principe, e che chiunque altro, risponderebbe come voi [[per l’appunto|Proprio così, esattamente.]]; e che [[avendo a rifare|Come sopra: «dovendo rifare».]] la stessa vita che avesse fatta, nessuno vorrebbe tornare indietro?"],
+      ["Venditore", "Lo credo cotesto."],
+      ["Passeggere", "Né anche voi tornereste indietro con questo [[patto|Condizione. «Con questo patto» vuol dire a questa condizione: rivivere la stessa vita senza poter cambiare nulla.]], non potendo in altro modo?"],
+      ["Venditore", "Signor no davvero, non tornerei."],
+      ["Passeggere", "Oh che vita vorreste voi dunque?"],
+      ["Venditore", "[[Vorrei una vita così, come Dio me la mandasse|Il venditore accetterebbe di rivivere solo una vita non conosciuta in anticipo, che gli arriva da Dio.]], senz’altri patti."],
+      ["Passeggere", "Una vita a caso, e non saperne altro avanti, come non si sa dell’anno nuovo?"],
+      ["Venditore", "Appunto."],
+      ["Passeggere", "Così vorrei ancor io se avessi a rivivere, e così tutti. Ma questo è [[segno|«È segno che» vuol dire «dimostra che».]] che [[il caso|Il venditore aveva detto «Dio», il passeggere dice «il caso»: la sorte senza un disegno. Nota la differenza di parole.]], fino a tutto quest’anno, ha trattato tutti male. E si vede chiaro che ciascuno è d’opinione che sia stato più o [[di più peso|Più importante, più gravoso: il male pesa più del bene.]] il male che gli è toccato, che il bene; se a patto di riavere la vita di prima, con tutto il suo bene e il suo male, nessuno vorrebbe rinascere. [[Quella vita ch’è una cosa bella, non è la vita che si conosce, ma quella che non si conosce; non la vita passata, ma la futura.|Il punto centrale del dialogo: la vita sembra bella solo finché è futura e sconosciuta, mai quando è già vissuta. È la felicità che si aspetta e non arriva.]] Coll’anno nuovo, il caso incomincerà a trattar bene voi e me e tutti gli altri, e [[si principierà la vita felice|Tono ironico: il venditore vende almanacchi da vent’anni e la vita felice non è mai cominciata. «Principiare» vuol dire cominciare.]]. Non è vero?"],
+      ["Venditore", "[[Speriamo|Il venditore non risponde «sì»: spera. La speranza riguarda sempre il futuro.]]."],
+      ["Passeggere", "Dunque mostratemi l’almanacco più bello che avete."],
+      ["Venditore", "Ecco, illustrissimo. Cotesto vale [[trenta soldi|Il soldo era una moneta di piccolo valore, usata per le spese di ogni giorno.]]."],
+      ["Passeggere", "Ecco trenta soldi."],
+      ["Venditore", "Grazie, illustrissimo: [[a rivederla|Saluto di cortesia: «arrivederLa», con il «Lei» di rispetto.]]. [[Almanacchi, almanacchi nuovi; lunari nuovi.|Il venditore ripete il grido dell’inizio: il dialogo si chiude in cerchio, come l’anno che ricomincia.]]"]
+    ]
+  },
+  {
+    id: "moda",
+    breve: "La Moda e la Morte",
+    titolo: "Dialogo della Moda e della Morte",
+    info: "Scritto a Recanati tra il 15 e il 18 febbraio 1824. La Moda e la Morte sono sorelle e parlano mentre corrono.",
+    righe: [
+      ["Moda", "[[Madama Morte|«Madama» è un titolo di cortesia, dal francese «Madame» (signora): la Moda si rivolge alla Morte con un tono da salotto.]], madama Morte."],
+      ["Morte", "[[Aspetta che sia l’ora|Aspetta il momento giusto: la Morte viene a prendere ciascuno a suo tempo.]], e verrò senza che tu mi chiami."],
+      ["Moda", "Madama Morte."],
+      ["Morte", "Vattene col diavolo. Verrò quando tu non vorrai."],
+      ["Moda", "Come se io non fossi immortale."],
+      ["Morte", "Immortale?\n[[Passato è già più che ’l millesim’anno|Sono parole che suonano da poesia antica: la Moda se ne accorge subito e prende in giro la Morte.]]\nche sono finiti i tempi degl’immortali."],
+      ["Moda", "Anche Madama [[petrarcheggia|Parla alla maniera di Petrarca: la Morte ha appena detto parole di sapore petrarchesco.]] come fosse un lirico italiano del cinque o dell’ottocento?"],
+      ["Morte", "Ho care le rime del Petrarca, perché vi trovo il mio [[Trionfo|Il «Trionfo della Morte» è uno dei Trionfi di Petrarca, poemetti in terzine in cui Amore, Morte, Fama e Tempo vincono a turno.]], e perché parlano di me quasi da per tutto. Ma in somma levamiti d’attorno."],
+      ["Moda", "Via, per l’amore che tu porti ai [[sette vizi capitali|Formula scherzosa per scongiurare. I vizi capitali sono i peccati principali: superbia, avarizia, lussuria, ira, gola, invidia, accidia.]], fermati tanto o quanto, e guardami."],
+      ["Morte", "Ti guardo."],
+      ["Moda", "Non mi conosci?"],
+      ["Morte", "Dovresti sapere che ho [[mala vista|Vista cattiva: la Morte è uno scheletro e non ha occhi. È uno scherzo continuo del dialogo.]], e che non posso usare occhiali, perché gl’Inglesi non ne fanno che mi valgano, e quando ne facessero, io non avrei dove me gl’[[incavalcassi|Mettessi «a cavallo» del naso. La Morte è uno scheletro: non ha il naso su cui appoggiarli.]]."],
+      ["Moda", "Io sono la Moda, tua sorella."],
+      ["Morte", "Mia sorella?"],
+      ["Moda", "Sì: non ti ricordi che tutte e due siamo nate dalla [[Caducità|Ciò che è destinato a cadere, a finire. Moda e Morte sono sorelle perché nascono dalla fragilità delle cose.]]?"],
+      ["Morte", "Che m’ho a ricordare io che sono [[nemica capitale della memoria|Nemica mortale, senza perdono. La morte cancella i ricordi: per questo non si ricorda della sorella.]]."],
+      ["Moda", "Ma io me ne ricordo bene; e so che l’una e l’altra tiriamo parimente a [[disfare e a rimutare|Distruggere e cambiare. È l’effetto che Moda e Morte hanno in comune sulle cose di quaggiù.]] di continuo le cose di quaggiù, benché tu vadi a questo effetto per una strada e io per un’altra."],
+      ["Morte", "In caso che tu non parli col tuo pensiero o con persona che tu abbi dentro alla [[strozza|Gola.]], alza più la voce e [[scolpisci|Pronuncia in modo chiaro e distinto.]] meglio le parole; che se mi vai borbottando tra’ denti con quella vocina da ragnatelo, io t’intenderò domani, perché l’udito, se non sai, non mi serve meglio che la vista."],
+      ["Moda", "Benché sia contrario alla [[costumatezza|Buona educazione, galateo.]], e [[in Francia non si usi di parlare per essere uditi|Presa in giro del bel mondo alla francese: si parla a mezza voce, quasi senza farsi sentire.]], pure perché siamo sorelle, e tra noi possiamo fare senza troppi rispetti, parlerò come tu vuoi. Dico che la nostra natura e usanza comune è di rinnovare continuamente il mondo, ma tu fino da principio ti gittasti alle persone e al sangue; io mi contento per lo più delle barbe, dei capelli, degli abiti, delle [[masserizie|Mobili e oggetti di casa.]], dei palazzi e di cose tali. Ben è vero che io non sono però mancata e non manco di fare parecchi giuochi da paragonare ai tuoi, come [[verbigrazia|Per esempio (dal latino «verbi gratia»).]] [[sforacchiare quando orecchi, quando labbra e nasi|La Moda elenca usanze di vari popoli: forare orecchie, labbra e naso per attaccarci ornamenti («bazzecole», cioè cose da poco).]], e stracciarli colle bazzecole che io v’appicco per li fori; abbruciacchiare le carni degli uomini con [[istampe roventi|Marchi impressi sulla pelle con ferri arroventati, che alcuni popoli usavano come ornamento.]] che io fo che essi v’improntino per bellezza; [[sformare le teste dei bambini|Alcuni popoli d’America e d’Asia deformavano il cranio ai neonati con fasce e altri attrezzi, perché la testa prendesse una forma «bella».]] con fasciature e altri ingegni, mettendo per costume che tutti gli uomini del paese abbiano a portare il capo di una figura, come ho fatto in America e in Asia; storpiare la gente colle calzature snelle; chiuderle il fiato e fare che gli occhi le scoppino dalla strettura dei [[bustini|Corsetti molto stretti.]]; e cento altre cose di questo andare. Anzi generalmente parlando, io persuado e costringo tutti gli uomini gentili a sopportare ogni giorno mille fatiche e mille disagi, e spesso dolori e strazi, e qualcuno a morire gloriosamente, per l’amore che mi portano. Io non vo’ dire nulla dei mali di capo, delle infreddature, delle [[flussioni|Infiammazioni con catarro e raffreddore: il nome viene dal «flusso» degli umori.]] di ogni sorta, delle febbri quotidiane, [[terzane, quartane|Febbri che tornano ogni terzo o ogni quarto giorno, tipiche della malaria.]], che gli uomini si guadagnano per ubbidirmi, consentendo di tremare dal freddo o affogare dal caldo secondo che io voglio, difendersi le spalle coi [[panni lani|Stoffe di lana.]] e il petto con quei di tela, e fare di ogni cosa a mio modo ancorché sia con loro danno."],
+      ["Morte", "In conclusione io ti credo che mi sii sorella e, se tu vuoi, l’ho per più certo della morte, senza che tu me ne cavi la [[fede del parrocchiano|La «fede» è un certificato: qui l’attestato di nascita o battesimo rilasciato dal parroco. La Morte dice: ti credo, non serve la prova.]]. Ma stando così ferma, io svengo; e però, se ti dà l’animo di corrermi allato, fa di non vi crepare, perch’io fuggo assai, e correndo mi potrai dire il tuo bisogno; se no, a contemplazione della parentela, ti prometto, quando io muoia, di lasciarti tutta la mia roba, e [[rimanti col buon anno|Formula di congedo, detta con ironia: «addio, e buona fortuna».]]."],
+      ["Moda", "Se noi avessimo a correre insieme il [[palio|Gara di corsa.]], non so chi delle due si vincesse la prova, perché se tu corri, io vo meglio che di galoppo; e a stare in un luogo, se tu ne svieni, io me ne struggo. Sicché ripigliamo a correre, e correndo, come tu dici, parleremo dei casi nostri."],
+      ["Morte", "Sia con buon’ora. Dunque poiché tu sei nata dal corpo di mia madre, saria conveniente che tu mi giovassi in qualche modo a fare le mie faccende."],
+      ["Moda", "Io l’ho fatto già per l’addietro più che non pensi. Primieramente io che annullo o stravolgo per lo continuo tutte le altre usanze, non ho mai lasciato smettere in nessun luogo [[la pratica di morire|La Moda cambia tutte le usanze, ma quella di morire non l’ha mai fatta smettere.]], e per questo vedi che ella dura universalmente insino a oggi dal principio del mondo."],
+      ["Morte", "Gran miracolo, che tu non abbi fatto quello che non hai potuto!"],
+      ["Moda", "Come non ho potuto? Tu mostri di non conoscere la potenza della Moda."],
+      ["Morte", "Ben bene: di cotesto saremo a tempo a discorrere quando sarà venuta l’usanza che non si muoia. Ma in questo mezzo io vorrei che tu da buona sorella, m’aiutassi a ottenere il contrario più facilmente e più presto che non ho fatto finora."],
+      ["Moda", "Già ti ho raccontate alcune delle opere mie che ti fanno molto profitto. Ma elle sono [[baie|Cose da poco, sciocchezze.]] per comparazione a queste che io ti vo’ dire. A poco per volta, ma il più in questi ultimi tempi, io per favorirti ho mandato in disuso e in dimenticanza le fatiche e gli esercizi che giovano al ben essere corporale, e introdottone o recato in pregio innumerabili che abbattono il corpo in mille modi e scorciano la vita. Oltre di questo ho messo nel mondo tali ordini e tali costumi, che la vita stessa, così per rispetto del corpo come dell’animo, è più morta che viva; tanto che questo secolo si può dire con verità che sia proprio [[il secolo della Morte|La Moda dice che il tempo presente è «più morto che vivo»: senza energia, senza forza e senza passioni.]]. E quando che anticamente tu non avevi altri poderi che [[fosse|Tombe scavate nella terra.]] e caverne, dove tu seminavi ossami e polverumi al buio, che sono semenze che non fruttano; adesso hai terreni al sole; e genti che si muovono e che vanno attorno co’ loro piedi, sono roba, si può dire, di tua ragione libera, ancorché tu non le abbi mietute, anzi subito che elle nascono. Di più, dove per l’addietro solevi essere odiata e vituperata, oggi per opera mia le cose sono ridotte in termine che chiunque ha intelletto ti pregia e loda, anteponendoti alla vita, e ti vuol tanto bene che sempre ti chiama e ti volge gli occhi come alla sua maggiore speranza. Finalmente perch’io vedeva che molti si erano vantati di volersi fare immortali, cioè non morire interi, perché una buona parte di sé non ti sarebbe capitata sotto le mani, io quantunque sapessi che queste erano ciance, e che quando costoro o altri vivessero nella memoria degli uomini, vivevano, come dire, [[da burla|Per finta, per scherzo.]], e non godevano della loro fama più che si patissero dell’umidità della sepoltura; a ogni modo intendendo che questo negozio degl’immortali ti scottava, perché parea che ti scemasse l’onore e la riputazione, ho levata via [[quest’usanza di cercare l’immortalità|Qui «immortalità» è la fama: vivere nella memoria dei posteri grazie alle proprie opere. La Moda dice di averla fatta passare di moda.]], ed anche di concederla in caso che pure alcuno la meritasse. Di modo che al presente, chiunque si muoia, sta sicura che non ne resta un briciolo che non sia morto, e che gli conviene andare subito sotterra tutto quanto, come un pesciolino che sia [[trangugiato|Inghiottito d’un boccone, senza masticare.]] in un boccone con tutta la testa e le lische. Queste cose, che non sono poche né piccole, io mi trovo aver fatte finora per amor tuo, volendo accrescere il tuo stato nella terra, com’è seguito. E per quest’effetto sono disposta a far ogni giorno altrettanto e più; colla quale intenzione ti sono andata cercando; e mi pare a proposito che noi per l’avanti non ci partiamo dal fianco l’una dell’altra, perché stando sempre in compagnia, potremo consultare insieme secondo i casi, e prendere migliori partiti che altrimenti, come anche mandarli meglio ad esecuzione."],
+      ["Morte e Moda", "Tu dici il vero, e così voglio che facciamo."]
+    ]
+  },
+  {
+    id: "ruysch",
+    breve: "Federico Ruysch e le sue mummie",
+    titolo: "Dialogo di Federico Ruysch e delle sue mummie",
+    info: "Scritto tra il 16 e il 23 agosto 1824. Si apre con il Coro di morti, in versi. A mezzanotte i morti conservati dall’anatomista Ruysch si svegliano e cantano.",
+    righe: [
+      ["#", "Coro di morti nello studio di Federico Ruysch"],
+      ["Coro", "Sola nel mondo eterna, a cui si [[volve|Si volge, si rivolge: ogni cosa creata va verso la morte.]]\nOgni creata cosa,\nIn te, morte, si posa\nNostra [[ignuda natura|La condizione dell’uomo, spogliata di tutto: del corpo e di ogni illusione.]];\n[[Lieta no, ma sicura|La morte non dà gioia, ma sicurezza: il dolore è finito.]]\nDall’antico dolor.\n\nProfonda notte\nNella confusa mente\nIl pensier grave oscura;\nAlla [[speme|Speranza (e «desio» è desiderio).]], al desio, l’arido spirto\n[[Lena|Forza, energia.]] mancar si sente:\nCosì d’affanno e di [[temenza|Timore, paura.]] è sciolto,\n[[E l’età vote e lente|Il tempo, per i morti, è vuoto e lento.]]\nSenza [[tedio|Noia: per Leopardi è il sentimento di vuoto che accompagna la vita.]] consuma.\n\nVivemmo: e qual di [[paurosa larva|Spettro, fantasma che fa paura.]],\nE di sudato sogno,\nA lattante fanciullo erra nell’alma\nConfusa ricordanza:\nTal memoria n’avanza\nDel viver nostro: ma da tema è [[lunge|Lontano.]]\nIl rimembrar. Che fummo?\nChe fu quel punto [[acerbo|Duro, amaro: così appare ai morti il tempo della vita.]]\nChe di vita ebbe nome?\n\n[[Cosa arcana e stupenda|Cosa misteriosa e straordinaria: per i morti la vita è un mistero, come la morte lo è per i vivi.]]\nOggi è la vita al pensier nostro, e tale\nQual de’ vivi al pensiero\nL’ignota morte appar. Come da morte\nVivendo [[rifuggia|Fuggiva (forma antica di «rifuggiva»).]], così rifugge\nDalla [[fiamma vitale|La vita, paragonata a una fiamma.]]\nNostra ignuda natura;\nLieta no ma sicura,\nPerò ch’esser beato\nNega ai mortali e nega a’ morti [[il fato|Il destino: la felicità è negata sia ai vivi sia ai morti.]].", "v"],
+      ["#", "Dialogo"],
+      ["Ruysch", "{{Fuori dello studio, guardando per gli spiragli dell’uscio.}}\n[[Diamine|Esclamazione di sorpresa e di paura, che attenua la parola «diavolo».]]! Chi ha insegnato la musica a questi morti, che cantano di mezza notte come galli? In verità che io sudo freddo, e per poco non sono più morto di loro. Io non mi pensava perché gli ho [[preservati dalla corruzione|Ruysch conservava i cadaveri con una tecnica speciale, così che non si decomponevano: «corruzione» è la decomposizione.]], che mi risuscitassero. Tant’è: [[con tutta la filosofia|Ruysch è uno scienziato razionale, eppure trema di paura: è l’effetto comico dell’inizio.]], tremo da capo a piedi. [[Mal abbia|Sia maledetto: augurio di male.]] quel diavolo che mi tentò di mettermi questa gente in casa. Non so che mi fare. Se gli lascio qui chiusi, che so che non rompano l’uscio, o non escano pel buco della chiave, e mi vengano a trovare al letto? Chiamare aiuto per paura de’ morti, non mi sta bene. Via, facciamoci coraggio, e proviamo un poco di far paura a loro."],
+      ["Ruysch", "{{Entrando.}} Figliuoli, a che giuoco giochiamo? non vi ricordate di essere morti? che è cotesto [[baccano|Chiasso, rumore forte.]]? forse vi siete insuperbiti per la [[visita dello Czar|Pietro il Grande, zar di Russia, visitò Ruysch ad Amsterdam nel 1697 e poi comprò l’intera collezione.]], e vi pensate di non essere più soggetti alle leggi di prima? Io m’immagino che abbiate avuto intenzione di far da burla, e non da vero. Se siete risuscitati, me ne rallegro con voi; ma non ho tanto, che io possa far le spese ai vivi, come ai morti; e però levatevi di casa mia. Se è vero quel che si dice dei [[vampiri|Secondo la credenza popolare, morti che di notte succhiano il sangue ai vivi.]], e voi siete di quelli, cercate altro sangue da bere; che io non sono disposto a lasciarmi succhiare il mio, come vi sono stato liberale di [[quel finto, che vi ho messo nelle vene|Ruysch iniettava nei vasi sanguigni dei cadaveri una cera sciolta e colorata, per conservarli come vivi: era il suo «sangue finto».]]. In somma, se vorrete continuare a star quieti e in silenzio, come siete stati finora, resteremo in buona concordia, e in casa mia non vi mancherà niente; se no, avvertite ch’io piglio la [[stanga dell’uscio|La sbarra di legno che si metteva dietro la porta per tenerla chiusa.]], e vi ammazzo tutti."],
+      ["Morto", "Non andare in collera; che io ti prometto che resteremo tutti morti come siamo, senza che tu ci ammazzi."],
+      ["Ruysch", "Dunque che è cotesta fantasia che vi è nata adesso, di cantare?"],
+      ["Morto", "Poco fa sulla mezza notte appunto, si è compiuto per la prima volta quell’[[anno grande e matematico|L’«anno magno» degli antichi: il tempo che gli astri impiegano a tornare tutti nella stessa posizione di partenza. Allora, si credeva, tutto ricomincia.]], di cui gli antichi scrivono tante cose; e questa similmente è la prima volta che i morti parlano. E non solo noi, ma in ogni cimitero, in ogni sepolcro, giù nel fondo del mare, sotto la neve o la rena, a cielo aperto, e in qualunque luogo si trovano, tutti i morti, sulla mezza notte, hanno cantato come noi quella canzoncina che hai sentita."],
+      ["Ruysch", "E quanto dureranno a cantare o a parlare?"],
+      ["Morto", "Di cantare hanno già finito. Di parlare hanno facoltà per un [[quarto d’ora|Il tempo che i morti hanno per parlare. Alla fine del dialogo Ruysch lo ricorda.]]. Poi tornano in silenzio per insino a tanto che si compie di nuovo lo stesso anno."],
+      ["Ruysch", "Se cotesto è vero, non credo che mi abbiate a rompere il sonno un’altra volta. Parlate pure insieme liberamente; che io me ne starò qui da parte, e vi ascolterò volentieri, per curiosità, senza disturbarvi."],
+      ["Morto", "[[Non possiamo parlare altrimenti, che rispondendo a qualche persona viva|I morti non possono cominciare a parlare da soli: rispondono solo se un vivo li interroga. È la regola che dà forma al dialogo.]]. Chi non ha da replicare ai vivi, finita che ha la canzone, si accheta."],
+      ["Ruysch", "Mi dispiace veramente: perché m’immagino che sarebbe un gran [[sollazzo|Divertimento, piacere.]] a sentire quello che vi direste fra voi, se poteste parlare insieme."],
+      ["Morto", "Quando anche potessimo, non sentiresti nulla; perché non avremmo che ci dire."],
+      ["Ruysch", "Mille domande da farvi mi vengono in mente. Ma perché il tempo è corto, e non lascia luogo a scegliere, datemi ad intendere in ristretto, che sentimenti provaste di corpo e d’animo nel punto della morte."],
+      ["Morto", "Del punto proprio della morte, io non me ne accorsi."],
+      ["Gli altri morti", "Né anche noi."],
+      ["Ruysch", "Come non ve n’accorgeste?"],
+      ["Morto", "[[Verbigrazia|Per esempio (dal latino «verbi gratia»).]], come tu non ti accorgi mai del momento che tu cominci a dormire, per quanta attenzione ci vogli porre."],
+      ["Ruysch", "Ma l’addormentarsi è cosa naturale."],
+      ["Morto", "E il morire non ti pare naturale? mostrami un uomo, o una bestia, o una pianta, che non muoia."],
+      ["Ruysch", "Non mi maraviglio più che andiate cantando e parlando, se non vi accorgeste di morire.\n\n[[Così colui, del colpo non accorto,\nandava combattendo, ed era morto,|Leopardi non fa il nome dell’autore: dice solo «un poeta italiano». Il verso è comico: un guerriero già morto che non se n’è accorto e continua a combattere.]]\n\ndice un poeta italiano. Io mi pensava che sopra questa faccenda della morte, i vostri pari ne sapessero qualche cosa più che i vivi. Ma dunque, tornando sul sodo, non sentiste nessun dolore in punto di morte?"],
+      ["Morto", "Che dolore ha da essere quello del quale chi lo prova, non se n’accorge?"],
+      ["Ruysch", "A ogni modo, tutti si persuadono che il sentimento della morte sia dolorosissimo."],
+      ["Morto", "Quasi che la morte fosse un sentimento, e non piuttosto il contrario."],
+      ["Ruysch", "E tanto quelli che intorno alla natura dell’anima si accostano col parere degli [[Epicurei|Seguaci del filosofo Epicuro. Per loro anche l’anima è materiale e muore col corpo: dopo la morte non si sente più niente.]], quanto quelli che tengono la sentenza comune, tutti, o la più parte, concorrono in quello ch’io dico; cioè nel credere che la morte sia per natura propria, e senza nessuna comparazione, un dolore vivissimo."],
+      ["Morto", "Or bene, tu domanderai da nostra parte agli uni e agli altri: se l’uomo non ha facoltà di avvedersi del punto in cui le operazioni vitali, in maggiore o minor parte, gli restano non più che interrotte, o per sonno o per [[letargo|Sonno profondissimo, simile alla morte.]] o per [[sincope|Svenimento, perdita improvvisa dei sensi.]] o per qualunque causa; come si avvedrà di quello in cui le medesime operazioni cessano del tutto, e non per poco spazio di tempo, ma in perpetuo? Oltre di ciò, come può essere che un sentimento vivo abbia luogo nella morte? anzi, che la stessa morte sia per propria qualità un sentimento vivo? Quando la facoltà di sentire è, non solo debilitata e scarsa, ma ridotta a cosa tanto minima, che ella manca e si annulla, credete voi che la persona sia capace di un sentimento forte? anzi questo medesimo estinguersi della facoltà di sentire, credete che debba essere un sentimento grandissimo? Vedete pure che anche quelli che muoiono di mali acuti e dolorosi, in sull’appressarsi della morte, più o meno tempo avanti dello spirare, si quietano e si riposano in modo, che si può conoscere che la loro vita, ridotta a piccola quantità, non è più sufficiente al dolore, sicché questo cessa prima di quella. Tanto dirai da parte nostra a chiunque si pensa di avere a morir di dolore in punto di morte."],
+      ["Ruysch", "Agli Epicurei forse potranno bastare coteste ragioni. Ma non a quelli che giudicano altrimenti della sostanza dell’anima; come ho fatto io per lo passato, e farò da ora innanzi molto maggiormente, avendo udito parlare e cantare i morti. Perché stimando che il morire consista in una separazione dell’anima dal corpo, non comprenderanno come queste due cose, [[congiunte e quasi conglutinate|Unite e quasi incollate insieme, tanto strettamente.]] tra loro in modo, che constituiscono l’una e l’altra una sola persona, si possano separare senza una grandissima violenza, e un travaglio indicibile."],
+      ["Morto", "Dimmi: lo spirito è forse [[appiccato|Attaccato, incollato.]] al corpo con qualche nervo, o con qualche muscolo o membrana, che di necessità si abbia a rompere quando lo spirito si parte? o forse è un membro del corpo, in modo che n’abbia a essere [[schiantato|Strappato con violenza.]] o reciso violentemente? Non vedi che l’anima in tanto esce di esso corpo, in quanto solo è impedita di rimanervi, e non v’ha più luogo; non già per nessuna forza che ne la strappi e sradichi? Dimmi ancora: forse nell’entrarvi, ella vi si sente conficcare o allacciare gagliardamente, o come tu dici, conglutinare? Perché dunque sentirà spiccarsi all’uscirne, o vogliamo dire proverà una sensazione veementissima? Abbi per fermo, che l’entrata e l’uscita dell’anima sono parimente quiete, facili e [[molli|Dolci, morbide, senza violenza.]]."],
+      ["Ruysch", "Dunque che cosa è la morte, se non è dolore?"],
+      ["Morto", "[[Piuttosto piacere che altro.|La risposta più sorprendente del dialogo: per i morti, morire è più vicino al piacere che al dolore.]] Sappi che il morire, come l’addormentarsi, non si fa in un solo istante, ma per gradi. Vero è che questi gradi sono più o meno, e maggiori o minori, secondo la varietà delle cause e dei generi della morte. Nell’ultimo di tali istanti la morte non reca né dolore né piacere alcuno, come né anche il sonno. Negli altri precedenti non può generare dolore perché il dolore è cosa viva, e i sensi dell’uomo in quel tempo, cioè cominciata che è la morte, sono moribondi, che è quanto dire estremamente attenuati di forze. Può bene esser causa di piacere: perché il piacere non sempre è cosa viva; anzi forse la maggior parte dei diletti umani consistono in qualche sorta di [[languidezza|Debolezza dolce, abbandono: come il piacere di chi si sta addormentando.]]. Di modo che i sensi dell’uomo sono capaci di piacere anche presso all’estinguersi; atteso che spessissime volte la stessa languidezza è piacere; massime quando vi libera da patimento; poiché ben sai che la cessazione di qualunque dolore o disagio, è piacere per sé medesima. Sicché il languore della morte debbe esser più grato secondo che libera l’uomo da maggior patimento. Per me, se bene nell’ora della morte non posi molta attenzione a quel che io sentiva, [[perché mi era proibito dai medici di affaticare il cervello|Battuta ironica: anche in punto di morte i medici gli vietavano di «affaticare il cervello». È una frecciata ai medici.]]; mi ricordo però che il senso che provai, non fu molto dissimile dal diletto che è cagionato agli uomini dal languore del sonno, nel tempo che si vengono addormentando."],
+      ["Gli altri morti", "Anche a noi pare di ricordarci altrettanto."],
+      ["Ruysch", "Sia come voi dite: benché tutti quelli coi quali ho avuta occasione di ragionare sopra questa materia, giudicavano molto diversamente: ma, che io mi ricordi, non allegavano la loro esperienza propria. Ora ditemi: nel tempo della morte, mentre sentivate quella dolcezza, vi credeste di morire, e che quel diletto fosse una cortesia della morte; o pure immaginaste qualche altra cosa?"],
+      ["Morto", "Finché non fui morto, non mi persuasi mai di non avere a scampare di quel pericolo; e se non altro, fino all’ultimo punto che ebbi facoltà di pensare, sperai che mi avanzasse di vita un’ora o due: come stimo che succeda a molti, quando muoiono."],
+      ["Gli altri morti", "A noi successe il medesimo."],
+      ["Ruysch", "Così [[Cicerone|Scrittore e oratore latino. Nel «De senectute» osserva che nessun vecchio, per quanto decrepito, pensa di non vivere almeno un altro anno.]] dice che nessuno è talmente [[decrepito|Vecchissimo, rovinato dall’età.]], che non si prometta di vivere almanco un anno. Ma come vi accorgeste in ultimo, che lo spirito era uscito del corpo? Dite: come conosceste d’essere morti? {{Non rispondono.}} Figliuoli, non m’intendete? Sarà [[passato il quarto d’ora|Il Morto aveva detto che i morti possono parlare solo per un quarto d’ora. Il tempo è finito e il dialogo si chiude.]]. Tastiamogli un poco. Sono [[rimorti|Morti di nuovo: la parola è scherzosa. Ruysch ha ritrovato il coraggio e torna a letto.]] ben bene: non è pericolo che mi abbiano da far paura un’altra volta: torniamocene a letto."]
+    ]
+  }
+];
+
+var NOTE = [];
+var RE = /\[\[([\s\S]+?)\|([\s\S]+?)\]\]/g;
+
+function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function conNote(t) {
+  return esc(t).replace(RE, function (m, a, b) {
+    NOTE.push({ k: a, t: b });
+    return '<span class="nota" tabindex="0" data-n="' + (NOTE.length - 1) + '">' + a + '</span>';
+  }).replace(/\{\{(.+?)\}\}/g, '<em class="did">$1</em>').replace(/\n/g, "<br>");
+}
+function senzaNote(t) { return t.replace(RE, "$1").replace(/\{\{(.+?)\}\}/g, "$1"); }
+function statistiche(d) {
+  if (!d.righe) return null;
+  var parole = 0, note = 0;
+  d.righe.forEach(function (r) {
+    if (r[0] === "#") return;
+    parole += senzaNote(r[1]).split(/\s+/).filter(Boolean).length;
+    note += (r[1].match(RE) || []).length;
+  });
+  return { parole: parole, note: note };
+}
+
+var tabsEl = document.querySelector(".tabs");
+var vista = document.getElementById("vista");
+var tip = document.getElementById("tip");
+var marks = true;
+var corrente = "venditore";
+
+DIALOGHI.forEach(function (d) {
+  var b = document.createElement("button");
+  b.className = "tab";
+  b.type = "button";
+  b.id = "tab-" + d.id;
+  b.setAttribute("role", "tab");
+  b.setAttribute("aria-controls", "vista");
+  b.innerHTML = '<span class="t"></span>';
+  b.querySelector(".t").textContent = d.breve;
+  b.addEventListener("click", function () { location.hash = d.id; });
+  tabsEl.appendChild(b);
+});
+
+function mostra(id) {
+  var d = DIALOGHI.filter(function (x) { return x.id === id; })[0] || DIALOGHI[0];
+  corrente = d.id;
+  nascondi();
+  NOTE.length = 0;
+  Array.prototype.forEach.call(tabsEl.children, function (b) {
+    b.setAttribute("aria-selected", b.id === "tab-" + d.id ? "true" : "false");
+  });
+  vista.setAttribute("aria-labelledby", "tab-" + d.id);
+  var st = statistiche(d);
+  var html = '<div class="dlg-head"><h2></h2><p></p></div>';
+  vista.innerHTML = html;
+  vista.querySelector("h2").textContent = d.titolo;
+  vista.querySelector(".dlg-head p").textContent = d.info;
+  if (!d.righe) {
+    var v = document.createElement("div");
+    v.className = "vuoto";
+    v.textContent = "Il testo di questo dialogo non è ancora stato inserito.";
+    vista.appendChild(v);
+    return;
+  }
+  var tools = document.createElement("div");
+  tools.className = "tools";
+  tools.innerHTML = '<label class="switch"><input type="checkbox" id="marks"><span class="box"></span><span>Sottolinea le parole con nota</span></label>';
+  vista.appendChild(tools);
+  var chk = tools.querySelector("#marks");
+  chk.checked = marks;
+  chk.addEventListener("change", function () { marks = chk.checked; applicaMarks(); });
+
+  var testo = document.createElement("div");
+  testo.className = "testo";
+  var ordine = [];
+  testo.innerHTML = d.righe.map(function (r) {
+    if (r[0] === "#") return '<h3 class="sub">' + esc(r[1]) + '</h3>';
+    var i = ordine.indexOf(r[0]);
+    if (i < 0) { ordine.push(r[0]); i = ordine.length - 1; }
+    var corpo = r[2] === "v"
+      ? r[1].split("\n\n").map(function (x) { return '<span class="strofa">' + conNote(x) + '</span>'; }).join("")
+      : conNote(r[1]);
+    return '<div class="battuta" data-lato="' + (i % 3) + '"><div class="chi">' + esc(r[0]) + '</div><div class="parole">' + corpo + '</div></div>';
+  }).join("");
+  vista.appendChild(testo);
+  applicaMarks();
+}
+function applicaMarks() { vista.classList.toggle("nomarks", !marks); }
+
+/* Note al passaggio */
+var attivo = null;
+function posiziona(el, ev) {
+  var rects = el.getClientRects();
+  var r = rects[0];
+  if (ev && typeof ev.clientY === "number" && rects.length > 1) {
+    var best = 1e9;
+    for (var i = 0; i < rects.length; i++) {
+      var c = (rects[i].top + rects[i].bottom) / 2;
+      var dist = Math.abs(c - ev.clientY);
+      if (dist < best) { best = dist; r = rects[i]; }
+    }
+  }
+  var w = tip.offsetWidth, h = tip.offsetHeight;
+  var top = r.top - h - 10;
+  if (top < 8) top = r.bottom + 10;
+  var left = r.left + r.width / 2 - w / 2;
+  left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+  tip.style.left = left + "px";
+  tip.style.top = top + "px";
+}
+function accendi(el, ev) {
+  if (attivo && attivo !== el) attivo.classList.remove("on");
+  attivo = el;
+  var n = NOTE[+el.dataset.n];
+  if (!n) return;
+  tip.textContent = "";
+  var k = document.createElement("span");
+  k.className = "k";
+  k.textContent = n.k.length <= 32 ? n.k : "Nota";
+  var t = document.createElement("span");
+  t.textContent = n.t;
+  tip.appendChild(k);
+  tip.appendChild(t);
+  el.classList.add("on");
+  el.setAttribute("aria-describedby", "tip");
+  tip.setAttribute("aria-hidden", "false");
+  tip.classList.add("show");
+  posiziona(el, ev);
+}
+function nascondi() {
+  if (attivo) { attivo.classList.remove("on"); attivo.removeAttribute("aria-describedby"); }
+  attivo = null;
+  tip.classList.remove("show");
+  tip.setAttribute("aria-hidden", "true");
+}
+var tocco = window.matchMedia && window.matchMedia("(hover: none)").matches;
+vista.addEventListener("mouseover", function (e) {
+  if (tocco) return;
+  var el = e.target.closest(".nota");
+  if (el) accendi(el, e);
+});
+vista.addEventListener("mouseout", function (e) {
+  if (tocco) return;
+  var el = e.target.closest(".nota");
+  if (el && !el.contains(e.relatedTarget)) nascondi();
+});
+vista.addEventListener("focusin", function (e) {
+  var el = e.target.closest(".nota");
+  if (el) accendi(el);
+});
+vista.addEventListener("focusout", function (e) {
+  if (e.target.closest(".nota")) nascondi();
+});
+vista.addEventListener("click", function (e) {
+  var el = e.target.closest(".nota");
+  if (!el) return;
+  if (tocco) {
+    if (attivo === el) nascondi(); else accendi(el, e);
+    e.stopPropagation();
+  }
+});
+document.addEventListener("click", function () { if (tocco) nascondi(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") nascondi(); });
+window.addEventListener("scroll", nascondi, { passive: true });
+window.addEventListener("resize", nascondi);
+
+function daHash() {
+  var h = (location.hash || "").replace("#", "");
+  mostra(h || "venditore");
+}
+window.addEventListener("hashchange", daHash);
+daHash();
+</script>
+</body>
+</html>
